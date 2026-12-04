@@ -42,7 +42,7 @@ dialog{box-shadow:0 8px 30px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(0,0
 input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:1px}
 .sc{overflow:auto;max-height:72vh;max-height:72dvh;overscroll-behavior:contain}
 tr:first-child th{position:sticky;top:0;z-index:3}tr:first-child th:first-child{left:0;z-index:5}
-</style></head><body><main id="app">読み込み中…</main><dialog id="dlg"></dialog>
+</style></head><body><main id="app">読み込み中…</main><dialog id="dlg"></dialog><input type="file" id="imp" accept=".json,application/json" hidden>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -67,7 +67,7 @@ function render(){const sc=$(".sc"),x=sc?sc.scrollLeft:0,yt=sc?sc.scrollTop:0,y=
 function render0(){const a=$("#app");if(cfgErr){a.innerHTML="<p class=err>"+e(cfgErr)+"</p>";return}
 if(!booted){a.innerHTML="読み込み中…";return}
 if(LOGIN&&!ok){a.innerHTML=`<h1>ログイン</h1><div class=card><label>ID</label><input id=lid autocomplete=username><label>パスワード</label><input id=lpw type=password autocomplete=current-password><p class=err>${e(msg)}</p><button class=pri data-a=login>ログイン</button></div>`;return}
-const bar=`<div class="bar nav"><button data-a=go data-v=list>工事一覧</button><button data-a=go data-v=done>完了工事</button><button data-a=go data-v=tpl>テンプレート</button><button data-a=go data-v=trash>ゴミ箱</button><button data-a=backup>バックアップ</button>${LOGIN?"<button data-a=go data-v=pw>PW変更</button><button data-a=logout>ログアウト</button>":""}</div>`;
+const bar=`<div class="bar nav"><button data-a=go data-v=list>工事一覧</button><button data-a=go data-v=done>完了工事</button><button data-a=go data-v=tpl>テンプレート</button><button data-a=go data-v=trash>ゴミ箱</button><button data-a=backup>バックアップ</button><button data-a=import>データ読込</button>${LOGIN?"<button data-a=go data-v=pw>PW変更</button><button data-a=logout>ログアウト</button>":""}</div>`;
 if(view==="proj"&&P[pid]&&!P[pid].deleted)return a.innerHTML=bar+projView(P[pid]);
 if(view==="pw")return a.innerHTML=bar+`<h1>パスワード変更</h1><div class=card><label>現在のパスワード</label><input id=o type=password><label>新しいパスワード（8文字以上）</label><input id=n type=password><p class=err>${e(msg)}</p><button class=pri data-a=chpw>変更する</button></div>`;
 if(view==="tpl")return a.innerHTML=bar+`<h1>テンプレート</h1>`+(Object.values(T).map(t=>`<div class=card><b>${e(t.name)}</b>（場所${t.rows.length}・工程${t.steps.length}）<div class=bar><button class=pri data-a=newp data-t="${t.id}">これで工事を作成</button><button class=dng data-a=deltpl data-t="${t.id}">削除</button></div></div>`).join("")||"<p>テンプレートはありません。工程表画面から保存できます。</p>");
@@ -106,6 +106,7 @@ if(a==="go")return go(D.v);if(a==="open")return go("proj",D.p);if(a==="toggle"){
 if(a==="login"){const id=$("#lid").value.trim(),pw=$("#lpw").value;try{await auth.signInWithEmailAndPassword(mail(id),pw);msg=""}catch(x){msg="IDまたはパスワードが違います"}return render()}
 if(a==="logout"){await auth.signOut();return}
 if(a==="chpw"){const o=$("#o").value,n=$("#n").value,u=auth.currentUser;if(n.length<8)msg="8文字以上にしてください";else{try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));await u.updatePassword(n);msg="変更しました"}catch(x){msg=(x.code==="auth/wrong-password"||x.code==="auth/invalid-credential")?"現在のパスワードが違います":"変更に失敗しました: "+(x.message||x)}}return render()}
+if(a==="import"){$("#imp").click();return}
 if(a==="backup"){const j=JSON.stringify({exported:new Date().toISOString(),projects:Object.values(P),templates:Object.values(T)},null,1),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));l.download="kouteihyo-backup-"+today()+".json";l.click();return}
 if(a==="newp")return pForm(null,D.t);if(a==="editp")return pForm(p);
 if(a==="arch"||a==="unarch"){p.archived=a==="arch";return save(p)}
@@ -136,6 +137,12 @@ function stop(){unsubs.forEach(f=>f());unsubs=[];started=false;db=null;P={};T={}
 if(!C.apiKey||/YOUR/.test(C.apiKey)||!window.firebase){cfgErr="config.js が未設定です（READMEの手順4を行ってください）";booted=true;return render()}
 firebase.initializeApp(C);auth=firebase.auth();fdb=firebase.firestore();fdb.settings({ignoreUndefinedProperties:true});
 auth.onAuthStateChanged(u=>{if(u){ok=true;start()}else{stop();ok=false}booted=true;render()})})();
+document.addEventListener("change",async ev=>{if(ev.target.id!=="imp")return;const f=ev.target.files[0];ev.target.value="";if(!f)return;
+try{const d=JSON.parse(await f.text());const ps=(d.projects||[]).filter(x=>x&&x.id&&x.name&&Array.isArray(x.rows)&&Array.isArray(x.steps)&&x.cells),ts=(d.templates||[]).filter(x=>x&&x.id&&x.name);
+if(!ps.length&&!ts.length)return note("読み込めるデータがありません");
+if(!await yes("工事"+ps.length+"件・テンプレート"+ts.length+"件を読み込みます。同じIDのデータは上書きされます。よろしいですか？"))return;
+for(const p of ps)await db.collection("projects").doc(p.id).set(p);for(const t of ts)await db.collection("templates").doc(t.id).set(t);
+note("読み込みました（工事"+ps.length+"件・テンプレート"+ts.length+"件）")}catch(x){note("読み込みに失敗しました: "+(x.message||x))}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();
 </script></body></html>

@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 共通ログインのアカウントだけが読み書きできる（それ以外は全て拒否）
+    // ID を変える場合は、下のメールアドレスも同じものに書き換えてください
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == "mitsutoyo@example.com";
+    }
+  }
+}

@@ -1,0 +1,10 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {createRequire} from "node:module";const L=createRequire(import.meta.url)("../logic.js");
+const P=()=>({groups:[{id:"g1"},{id:"g2"}],rows:[{id:"a",gid:"g1"},{id:"b",gid:"g1"},{id:"c",gid:"g2"},{id:"d",gid:"zz"}],steps:[{id:"x"}],cells:{a_x:{s:3},b_x:{s:0},c_x:{s:5}}});
+test("進捗率＝完了÷対象（対象外は除外）",()=>assert.equal(L.prog(P()),33));
+test("グループ別の進捗率",()=>{const p=P();assert.equal(L.prog(p,"g1"),50);assert.equal(L.prog(p,"g2"),null);assert.equal(L.prog(p,""),0)});
+test("対象セル0件は未設定(null)",()=>assert.equal(L.prog({rows:[],steps:[],cells:{}}),null));
+test("グループ未設定の旧データも計算できる",()=>assert.equal(L.prog({rows:[{id:"a"}],steps:[{id:"x"}],cells:{a_x:{s:3}}}),100));
+test("遅延判定：予定日超過かつ未完了のみ",()=>{assert.equal(L.late({s:2,plan:"2000-01-01"}),true);assert.equal(L.late({s:3,plan:"2000-01-01"}),false);assert.equal(L.late({s:5,plan:"2000-01-01"}),false);assert.equal(L.late({s:2,plan:"2999-01-01"}),false);assert.equal(L.late({s:2}),false)});
+test("工事状態の自動判定",()=>{const b={rows:[{id:"a"}],steps:[{id:"x"}]};assert.equal(L.status({...b,cells:{}}),"着工前");assert.equal(L.status({...b,cells:{a_x:{s:2}}}),"施工中");assert.equal(L.status({...b,cells:{a_x:{s:3}}}),"完了");assert.equal(L.status({...b,cells:{},manual:"施工中"}),"施工中")});
+test("工程追加直後のセルは未着手として扱う",()=>assert.equal(L.cellOf({cells:{}},"r","s").s,0));

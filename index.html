@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>工程・進捗管理</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f99"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="工程管理">
+<style>
+:root{--bg:#f4f5f7;--fg:#1c2530;--card:#fff;--bd:#d5d9df;--pri:#1f5f99;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171b21;--fg:#e8ecf1;--card:#222831;--bd:#3a424e;--pri:#6aaee8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Hiragino Sans",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:12px}h1{font-size:19px;margin:6px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;min-height:44px}
+button{cursor:pointer}.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.dng{color:#c0392b}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bar>*{flex:0 0 auto}.bar input{flex:1 1 140px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.pg{height:10px;background:var(--bd);border-radius:5px;overflow:hidden;margin:6px 0}.pg i{display:block;height:100%;background:#2e9d5b}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;border:1px solid var(--bd);font-size:13px}
+.sc{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0}th,td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:4px;min-width:96px;text-align:center;vertical-align:middle}
+th:first-child{position:sticky;left:0;z-index:2;background:var(--card);min-width:112px;text-align:left}
+td button.c{width:100%;min-height:52px;padding:4px;font-size:14px;border:2px solid transparent;position:relative}
+.s0{background:#e8ebef;color:#333}.s1{background:#cfe3f7;color:#123}.s2{background:#ffe08a;color:#321}.s3{background:#9fdcb4;color:#123}.s4{background:#f6c6a0;color:#321}.s5{background:#9aa0a6;color:#fff}
+.late{border-color:#d62d2d!important;box-shadow:inset 0 0 0 2px #d62d2d}.late::after{content:"遅延";position:absolute;top:0;right:2px;font-size:11px;color:#d62d2d;font-weight:700}
+.sm{min-height:32px;padding:2px 8px;font-size:13px}dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);width:min(92vw,420px)}
+label{display:block;margin:8px 0 2px;font-size:14px}dialog input,dialog select,dialog textarea{width:100%}.err{color:#c0392b}
+.nt{display:block;font-size:12px;white-space:normal;word-break:break-all;opacity:.85}td button.c{-webkit-touch-callout:none;user-select:none}
+
+:root{--gh:#e3eaf3;--hd:#eef2f7;--bg:#eef1f5}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--gh:#2b3644;--hd:#262e39;--bg:#14181d}}
+body{letter-spacing:.01em}main{padding:12px 12px 40px}h1{font-size:20px;margin:10px 0 4px}
+button{transition:transform .08s,filter .15s;box-shadow:0 1px 2px rgba(0,0,0,.08)}button:active{transform:scale(.97);filter:brightness(.93)}
+.pri{box-shadow:0 2px 4px rgba(31,95,153,.3)}
+.nav{flex-wrap:nowrap;overflow-x:auto;margin:6px -12px;padding:2px 12px 6px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav button{white-space:nowrap;min-height:40px;padding:6px 14px;border-radius:20px;font-size:14px}
+.card{border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px}
+.card b{font-size:18px}.card .bar{margin-top:10px}
+.pg{height:12px;border-radius:6px}.pg i{background:linear-gradient(90deg,#2e9d5b,#47c47a);transition:width .3s}
+.tag{padding:2px 10px;font-weight:600}.st-完了{background:#2e9d5b;color:#fff;border-color:#2e9d5b}.st-施工中{background:#ffe08a;color:#321;border-color:#e9c34f}.st-着工前{background:#e8ebef;color:#333}
+.sc{border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+tr:first-child th{background:var(--hd);font-size:14px}th{font-weight:600}
+th.gh,td.gh{background:var(--gh);text-align:left}th.gh{font-size:15px}th.gh .pg{margin:4px 0;height:8px}
+td button.c{border-radius:8px;min-height:56px;font-weight:600}td{padding:5px}
+td button.c.nb{background:var(--card);border:1px dashed var(--bd);text-align:left;font-weight:400;font-size:13px;min-width:140px;white-space:normal;word-break:break-all}.em{opacity:.45}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.lg span{padding:2px 10px;border-radius:12px;font-size:12px}
+dialog{box-shadow:0 8px 30px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(0,0,0,.45)}h3{margin:0 0 6px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:1px}
+.sc{overflow:auto;max-height:72vh;max-height:72dvh;overscroll-behavior:contain}
+tr:first-child th{position:sticky;top:0;z-index:3}tr:first-child th:first-child{left:0;z-index:5}
+</style></head><body><main id="app">読み込み中…</main><dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="logic.js"></script>
+<script>
+const ST=["未着手","施工予定","施工中","施工完了","延期・保留","対象外"];
+const $=s=>document.querySelector(s),e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LOGIN=true;
+const ask=(t,v="")=>new Promise(r=>{openDlg(`<h3>${e(t)}</h3><input id=ai value="${e(v)}"><div class=bar><button class=pri id=aok>OK</button><button id=acn>キャンセル</button></div>`);const d=$("#dlg");let f=0;const fin=x=>{if(!f){f=1;r(x)}};$("#aok").onclick=()=>{const x=$("#ai").value.trim();fin(x);d.close()};$("#acn").onclick=()=>{d.close();fin(null)};d.addEventListener("close",()=>fin(null),{once:true});$("#ai").focus()});
+const yes=m=>new Promise(r=>{openDlg(`<p>${e(m)}</p><div class=bar><button class="pri dng" id=yok>はい</button><button id=ycn>やめる</button></div>`);const d=$("#dlg");let f=0;const fin=x=>{if(!f){f=1;r(x)}};$("#yok").onclick=()=>{fin(true);d.close()};$("#ycn").onclick=()=>{fin(false);d.close()};d.addEventListener("close",()=>fin(false),{once:true})});
+const note=m=>openDlg(`<p>${e(m)}</p><button class=pri onclick="$('#dlg').close()">閉じる</button>`);
+addEventListener("unhandledrejection",ev=>note("エラー: "+((ev.reason&&ev.reason.message)||ev.reason)));addEventListener("error",ev=>note("エラー: "+ev.message));
+const uid=()=>Math.random().toString(36).slice(2,9);
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let db,P={},T={},view="list",pid=null,q="",sort="order",edit=false,authDoc=null,ok=false,msg="";
+
+const save=p=>(P[p.id]=p,render(),db.collection("projects").doc(p.id).set(p)).catch(x=>note("保存に失敗しました: "+(x.message||x)));
+function go(v,i){view=v;pid=i||null;edit=false;fresh=1;render();fresh=0;scrollTo(0,0)}
+var fresh=0;let selG="";let col={};try{col=JSON.parse(localStorage.getItem("col")||"{}")}catch(_){}
+function render(){const sc=$(".sc"),x=sc?sc.scrollLeft:0,yt=sc?sc.scrollTop:0,y=scrollY;render0();if(fresh)return;const n=$(".sc");if(n){n.scrollLeft=x;n.scrollTop=yt}scrollTo(0,y)}
+function render0(){const a=$("#app");if(cfgErr){a.innerHTML="<p class=err>"+e(cfgErr)+"</p>";return}
+if(!booted){a.innerHTML="読み込み中…";return}
+if(LOGIN&&!ok){a.innerHTML=`<h1>ログイン</h1><div class=card><label>ID</label><input id=lid autocomplete=username><label>パスワード</label><input id=lpw type=password autocomplete=current-password><p class=err>${e(msg)}</p><button class=pri data-a=login>ログイン</button></div>`;return}
+const bar=`<div class="bar nav"><button data-a=go data-v=list>工事一覧</button><button data-a=go data-v=done>完了工事</button><button data-a=go data-v=tpl>テンプレート</button><button data-a=go data-v=trash>ゴミ箱</button><button data-a=backup>バックアップ</button>${LOGIN?"<button data-a=go data-v=pw>PW変更</button><button data-a=logout>ログアウト</button>":""}</div>`;
+if(view==="proj"&&P[pid]&&!P[pid].deleted)return a.innerHTML=bar+projView(P[pid]);
+if(view==="pw")return a.innerHTML=bar+`<h1>パスワード変更</h1><div class=card><label>現在のパスワード</label><input id=o type=password><label>新しいパスワード（8文字以上）</label><input id=n type=password><p class=err>${e(msg)}</p><button class=pri data-a=chpw>変更する</button></div>`;
+if(view==="tpl")return a.innerHTML=bar+`<h1>テンプレート</h1>`+(Object.values(T).map(t=>`<div class=card><b>${e(t.name)}</b>（場所${t.rows.length}・工程${t.steps.length}）<div class=bar><button class=pri data-a=newp data-t="${t.id}">これで工事を作成</button><button class=dng data-a=deltpl data-t="${t.id}">削除</button></div></div>`).join("")||"<p>テンプレートはありません。工程表画面から保存できます。</p>");
+const list=Object.values(P).filter(p=>view==="trash"?p.deleted:view==="done"?(!p.deleted&&p.archived):(!p.deleted&&!p.archived)).filter(p=>p.name.includes(q));
+list.sort((x,y)=>sort==="name"?x.name.localeCompare(y.name,"ja"):sort==="period"?(x.start||"").localeCompare(y.start||""):x.order-y.order);
+const title={list:"工事一覧",done:"完了工事一覧",trash:"ゴミ箱"}[view]||"工事一覧";
+a.innerHTML=bar+`<h1>${title}</h1><div class=bar><input id=q placeholder="工事名で検索" value="${e(q)}"><select id=sort><option value=order${sort==="order"?" selected":""}>登録順</option><option value=name${sort==="name"?" selected":""}>五十音順</option><option value=period${sort==="period"?" selected":""}>工期順</option></select>${view==="list"?"<button class=pri data-a=newp>＋工事を登録</button>":""}</div>`+
+(list.map(p=>{const g=prog(p);return`<div class=card><b>${e(p.name)}</b> <span class="tag st-${e(status(p))}">${e(status(p))}</span><div>工期 ${e(p.start)} ～ ${e(p.end)}</div><div class=pg><i style="width:${g||0}%"></i></div><div>全体の進捗率 ${g===null?"未設定":g+"%"}</div>${(p.groups||[]).map(x=>{const y=prog(p,x.id);return`<div><small>${e(x.name)}：${y===null?"未設定":y+"%"}</small></div>`}).join("")}<div class=bar>`+
+(view==="trash"?`<button data-a=restore data-p="${p.id}">復元</button><button class=dng data-a=purge data-p="${p.id}">完全に削除</button>`:`<button class=pri data-a=open data-p="${p.id}">工程表を開く</button><button data-a=editp data-p="${p.id}">編集</button>`+(view==="done"?`<button data-a=unarch data-p="${p.id}">一覧に戻す</button>`:`<button data-a=arch data-p="${p.id}">完了工事へ移す</button>`)+`<button class=dng data-a=del data-p="${p.id}">削除</button>`)+`</div></div>`}).join("")||"<p>該当する工事はありません。</p>")}
+function projView(p){const g=prog(p);let h=`<div class=bar><button data-a=go data-v=list>← 戻る</button><button data-a=toggle>${edit?"編集を終える":"場所・工程を編集"}</button><button data-a=savetpl>テンプレート保存</button></div><h1>${e(p.name)}</h1><div>進捗率 ${g===null?"未設定":g+"%"} ／ ${e(status(p))}</div><div class=pg><i style="width:${g||0}%"></i></div>`;
+if(edit)h+=`<div class=bar><input id=ng placeholder="グループ名"><button class=pri data-a=gadd>＋グループを追加</button></div><div class=bar><select id=nrg><option value="">グループなし</option>${(p.groups||[]).map(g=>`<option value="${g.id}"${selG===g.id?" selected":""}>${e(g.name)}</option>`).join("")}</select><input id=nr placeholder="施工場所・系統名"><button class=pri data-a=addrow>＋場所を追加</button></div><div class=bar><input id=ns placeholder="工程名"><button class=pri data-a=addstep>＋工程を追加</button></div>`;
+h+=`<div class=sc><table><tr><th>施工場所・系統</th>`+p.steps.map(s=>`<th>${e(s.name)}${edit?`<div><button class=sm data-a=mv data-k=steps data-i="${s.id}" data-d=-1>◀</button><button class=sm data-a=mv data-k=steps data-i="${s.id}" data-d=1>▶</button><button class=sm data-a=ren data-k=steps data-i="${s.id}">名前</button><button class="sm dng" data-a=rm data-k=steps data-i="${s.id}">削除</button></div>`:""}</th>`).join("")+`<th>備考</th></tr>`;
+const gs=p.groups||[],secs=[];if(gs.length&&p.rows.some(r=>gidOf(p,r)===""))secs.push({id:"",name:"グループなし",v:1});gs.forEach(g=>secs.push(g));if(!secs.length)secs.push({id:"",h:1});
+for(const sc of secs){if(!sc.h){const gp=prog(p,sc.id);h+=`<tr><th class=gh data-a=gtog data-i="${sc.id}" style="cursor:pointer"><b>${col[p.id+"_"+sc.id]?"▶":"▼"} ${e(sc.name)}</b> ${gp===null?"未設定":gp+"%"}<div class=pg><i style="width:${gp||0}%"></i></div>${edit&&!sc.v?`<div><button class=sm data-a=gmv data-i="${sc.id}" data-d=-1>▲</button><button class=sm data-a=gmv data-i="${sc.id}" data-d=1>▼</button><button class=sm data-a=gren data-i="${sc.id}">名前</button><button class="sm dng" data-a=gdel data-i="${sc.id}">削除</button></div>`:""}</th><td colspan=${(p.steps.length||0)+1} class=gh></td></tr>`}
+for(const r of (!sc.h&&col[p.id+"_"+sc.id]?[]:p.rows.filter(r=>gidOf(p,r)===sc.id))){h+=`<tr><th>${e(r.name)}${edit?`<div><button class=sm data-a=mv data-k=rows data-i="${r.id}" data-d=-1>▲</button><button class=sm data-a=mv data-k=rows data-i="${r.id}" data-d=1>▼</button><button class=sm data-a=ren data-k=rows data-i="${r.id}">名前</button><button class=sm data-a=rgrp data-i="${r.id}">グループ</button><button class=sm data-a=rdup data-i="${r.id}">下にコピー</button><button class="sm dng" data-a=rm data-k=rows data-i="${r.id}">削除</button></div>`:""}</th>`;
+for(const s of p.steps){const c=cellOf(p,r.id,s.id);h+=`<td><button class="c s${c.s}${late(c)?" late":""}" data-a=cell data-r="${r.id}" data-s="${s.id}">${ST[c.s]}${c.plan?`<br><small>${e(c.plan.slice(5))}</small>`:""}${c.note?`<span class=nt>${e(c.note)}</span>`:""}</button></td>`}h+=`<td><button class="c nb${r.note?"":" em"}" data-a=rnote data-i="${r.id}">${r.note?e(r.note):"＋備考"}</button></td></tr>`}}
+return h+`</table></div><div class=lg>${ST.map((x,i)=>`<span class="s${i}">${x}</span>`).join("")}</div><p><small>タップで 未着手→施工予定→施工中→施工完了 と切替。長押しで詳細（延期・保留／対象外もここ）。グループ名をタップで開閉。</small></p>`}
+function openDlg(h){const d=$("#dlg");d.innerHTML=h;d.showModal()}
+function pForm(p,tid){const t=tid?T[tid]:null;openDlg(`<h3>${p?"工事を編集":"工事を登録"}</h3><label>工事名</label><input id=f1 value="${e(p?.name)}"><label>工期開始日</label><input id=f2 type=date value="${e(p?.start)}"><label>工期終了日</label><input id=f3 type=date value="${e(p?.end)}"><label>現場住所（任意）</label><input id=f4 value="${e(p?.addr)}"><label>備考（任意）</label><textarea id=f5>${e(p?.note)}</textarea>`+
+(p?`<label>状態</label><select id=f6><option value="">自動</option>${["着工前","施工中","完了"].map(x=>`<option${p.manual===x?" selected":""}>${x}</option>`).join("")}</select>`:`<label>作成方法</label><select id=f7><option value="">空白から作成</option>${Object.values(T).map(x=>`<option value="${x.id}"${x.id===tid?" selected":""}>テンプレート: ${e(x.name)}</option>`).join("")}</select>`)+
+`<p class=err id=fe></p><div class=bar><button class=pri id=fok>保存</button><button onclick="$('#dlg').close()">キャンセル</button></div>`);
+$("#fok").onclick=async()=>{const n=$("#f1").value.trim(),s=$("#f2").value,en=$("#f3").value;if(!n||!s||!en)return $("#fe").textContent="工事名・開始日・終了日は必須です";if(en<s)return $("#fe").textContent="終了日は開始日以降にしてください";
+if(p){Object.assign(p,{name:n,start:s,end:en,addr:$("#f4").value,note:$("#f5").value,manual:$("#f6").value});await save(p)}else{const tt=T[$("#f7").value];const id=uid();await save({id,name:n,start:s,end:en,addr:$("#f4").value,note:$("#f5").value,manual:"",archived:false,deleted:false,order:Date.now(),groups:[],rows:(tt?tt.rows:[]).map(x=>({id:uid(),name:x})),steps:(tt?tt.steps:[]).map(x=>({id:uid(),name:x})),cells:{}})}$("#dlg").close()}}
+function detail(p,r,s){const c=cellOf(p,r,s),rn=p.rows.find(x=>x.id===r).name,sn=p.steps.find(x=>x.id===s).name;
+openDlg(`<h3>${e(rn)} ／ ${e(sn)}</h3><label>進捗状態</label><select id=d0>${ST.map((x,i)=>`<option value=${i}${c.s===i?" selected":""}>${x}</option>`).join("")}</select><label>施工予定日</label><input id=d1 type=date value="${e(c.plan)}"><label>施工開始日</label><input id=d2 type=date value="${e(c.start)}"><label>施工完了日</label><input id=d3 type=date value="${e(c.end)}"><label>備考</label><textarea id=d4>${e(c.note)}</textarea><p><small>変更は自動保存されます</small></p><button class=pri onclick="$('#dlg').close()">閉じる</button>`);
+const sv=()=>{p.cells[r+"_"+s]={s:+$("#d0").value,plan:$("#d1").value,start:$("#d2").value,end:$("#d3").value,note:$("#d4").value};save(p)};["d0","d1","d2","d3","d4"].forEach(i=>$("#"+i).addEventListener("change",sv))}
+document.addEventListener("input",ev=>{if(ev.target.id==="q"){q=ev.target.value;const c=ev.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(c,c)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="nrg")selG=ev.target.value;if(ev.target.id==="sort"){sort=ev.target.value;render()}});
+let lp=null,lpFired=false;document.addEventListener("contextmenu",ev=>{if(ev.target.closest("[data-a=cell]"))ev.preventDefault()});
+document.addEventListener("pointerdown",ev=>{const b=ev.target.closest("[data-a=cell]");if(!b)return;lpFired=false;lp=setTimeout(()=>{lpFired=true;detail(P[pid],b.dataset.r,b.dataset.s)},550)});
+["pointerup","pointerleave","pointercancel"].forEach(t=>document.addEventListener(t,()=>clearTimeout(lp)));
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,D=b.dataset,p=P[D.p]||P[pid];
+if(a==="cell"){if(lpFired){lpFired=false;return}const c={...cellOf(p,D.r,D.s)};c.s=c.s>=3?0:c.s+1;p.cells[D.r+"_"+D.s]=c;return save(p)}
+if(a==="det")return detail(p,D.r,D.s);
+if(a==="go")return go(D.v);if(a==="open")return go("proj",D.p);if(a==="toggle"){edit=!edit;return render()}
+if(a==="login"){const id=$("#lid").value.trim(),pw=$("#lpw").value;try{await auth.signInWithEmailAndPassword(mail(id),pw);msg=""}catch(x){msg="IDまたはパスワードが違います"}return render()}
+if(a==="logout"){await auth.signOut();return}
+if(a==="chpw"){const o=$("#o").value,n=$("#n").value,u=auth.currentUser;if(n.length<8)msg="8文字以上にしてください";else{try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));await u.updatePassword(n);msg="変更しました"}catch(x){msg=(x.code==="auth/wrong-password"||x.code==="auth/invalid-credential")?"現在のパスワードが違います":"変更に失敗しました: "+(x.message||x)}}return render()}
+if(a==="backup"){const j=JSON.stringify({exported:new Date().toISOString(),projects:Object.values(P),templates:Object.values(T)},null,1),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));l.download="kouteihyo-backup-"+today()+".json";l.click();return}
+if(a==="newp")return pForm(null,D.t);if(a==="editp")return pForm(p);
+if(a==="arch"||a==="unarch"){p.archived=a==="arch";return save(p)}
+if(a==="del"){if(await yes("ゴミ箱へ移動します。よろしいですか？")){p.deleted=true;save(p)}return}
+if(a==="restore"){p.deleted=false;return save(p)}
+if(a==="purge"){if(await yes("完全に削除します。元に戻せません。")){db.collection("projects").doc(p.id).delete()}return}
+if(a==="savetpl"){const n=await ask("テンプレート名");if(n){const id=uid();db.collection("templates").doc(id).set({id,name:n,rows:p.rows.map(x=>x.name),steps:p.steps.map(x=>x.name)});note("保存しました")}return}
+if(a==="deltpl"){if(await yes("テンプレートを削除しますか？"))db.collection("templates").doc(D.t).delete();return}
+if(a==="rdup"){const i=p.rows.findIndex(x=>x.id===D.i),r=p.rows[i],n=await ask("コピーした行の名前（進捗は未着手で作成）",r.name);if(!n)return;p.rows.splice(i+1,0,{id:uid(),name:n,gid:r.gid});return save(p)}
+if(a==="rnote"){const r=p.rows.find(x=>x.id===D.i);let t;openDlg(`<h3>${e(r.name)} の備考</h3><textarea id=rn rows=5>${e(r.note)}</textarea><p><small>変更は自動保存されます</small></p><button class=pri onclick="$('#dlg').close()">閉じる</button>`);$("#rn").addEventListener("input",()=>{r.note=$("#rn").value;clearTimeout(t);t=setTimeout(()=>save(p),500)});return}
+if(a==="gtog"){const k=pid+"_"+D.i;col[k]=!col[k];try{localStorage.setItem("col",JSON.stringify(col))}catch(_){}return render()}
+if(a==="gadd"){const n=$("#ng").value.trim();if(!n)return note("グループ名を入力してください");(p.groups=p.groups||[]).push({id:uid(),name:n});return save(p)}
+if(a==="gren"){const g=p.groups.find(x=>x.id===D.i),n=await ask("グループ名",g.name);if(n){g.name=n;save(p)}return}
+if(a==="gmv"){const l=p.groups,i=l.findIndex(x=>x.id===D.i),j=i+ +D.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];return save(p)}
+if(a==="gdel"){if(!await yes("このグループを削除します。中の施工場所は「グループなし」になります。"))return;p.groups=p.groups.filter(x=>x.id!==D.i);return save(p)}
+if(a==="rgrp"){const r=p.rows.find(x=>x.id===D.i);openDlg(`<h3>${e(r.name)} のグループ</h3><select id=gs><option value="">グループなし</option>${(p.groups||[]).map(g=>`<option value="${g.id}"${gidOf(p,r)===g.id?" selected":""}>${e(g.name)}</option>`).join("")}</select><div class=bar><button class=pri id=gok>OK</button><button onclick="$('#dlg').close()">キャンセル</button></div>`);$("#gok").onclick=()=>{r.gid=$("#gs").value;$("#dlg").close();save(p)};return}
+if(a==="addrow"||a==="addstep"){const n=$(a==="addrow"?"#nr":"#ns").value.trim();if(!n)return note("名前を入力してください");if(n){(a==="addrow"?p.rows:p.steps).push(a==="addrow"?{id:uid(),name:n,gid:$("#nrg").value}:{id:uid(),name:n});save(p)}return}
+if(a==="ren"){const it=p[D.k].find(x=>x.id===D.i),n=await ask("新しい名前",it.name);if(n){it.name=n;save(p)}return}
+if(a==="mv"){const l=p[D.k],i=l.findIndex(x=>x.id===D.i);let j=i+ +D.d;if(D.k==="rows"){const g=gidOf(p,l[i]);j=i;do{j+= +D.d}while(j>=0&&j<l.length&&gidOf(p,l[j])!==g)}if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];return save(p)}
+if(a==="rm"){const it=p[D.k].find(x=>x.id===D.i);if(!await yes(`「${it.name}」を削除します。この${D.k==="rows"?"場所":"工程"}の全データが消えます。よろしいですか？`))return;p[D.k]=p[D.k].filter(x=>x.id!==D.i);for(const k of Object.keys(p.cells))if(k.split("_")[D.k==="rows"?0:1]===D.i)delete p.cells[k];return save(p)}});
+var cfgErr="",auth=null,fdb=null,started=false,booted=false,unsubs=[];
+const mail=id=>id.trim().toLowerCase()+"@example.com";
+function start(){if(started)return;started=true;db=fdb;
+unsubs.push(db.collection("projects").onSnapshot(s=>{P={};s.docs.forEach(d=>P[d.id]=JSON.parse(JSON.stringify(d.data())));if(!$("#dlg").open)render()},x=>{console.error(x);note("データを読み込めません: "+(x.code||x.message))}));
+unsubs.push(db.collection("templates").onSnapshot(s=>{T={};s.docs.forEach(d=>T[d.id]=JSON.parse(JSON.stringify(d.data())));if(!$("#dlg").open&&view==="tpl")render()},x=>console.error(x)))}
+function stop(){unsubs.forEach(f=>f());unsubs=[];started=false;db=null;P={};T={}}
+(function(){const C=window.APP_CONFIG||{};
+if(!C.apiKey||/YOUR/.test(C.apiKey)||!window.firebase){cfgErr="config.js が未設定です（READMEの手順4を行ってください）";booted=true;return render()}
+firebase.initializeApp(C);auth=firebase.auth();fdb=firebase.firestore();fdb.settings({ignoreUndefinedProperties:true});
+auth.onAuthStateChanged(u=>{if(u){ok=true;start()}else{stop();ok=false}booted=true;render()})})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script></body></html>
